@@ -9,6 +9,7 @@ export default function TaskCreate() {
   const { user } = useSelector((state) => state.auth);
 
   const [projects, setProjects] = useState([]);
+  const [loadingProjects, setLoadingProjects] = useState(true); // <-- 1. Ajout de l'état
   const [form, setForm] = useState({
     title: '', description: '', priorite: 'moyenne',
     projet: '', assigneA: '', dateEcheance: ''
@@ -20,7 +21,8 @@ export default function TaskCreate() {
     const url = user?.role === 'admin' ? '/projects' : '/projects/my-projects';
     api.get(url)
       .then((res) => setProjects(res.data.projects))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingProjects(false)); // <-- 2. Fin du chargement
   }, [user?.role]);
 
   const members = projects.find((p) => p._id === form.projet)?.membres || [];
@@ -53,7 +55,8 @@ export default function TaskCreate() {
       <h2> Créer une tâche</h2>
       <AlertMessage type="error" message={error} />
 
-      {projects.length === 0 && (
+      {/* <-- 3. On attend que loadingProjects soit false avant d'afficher l'erreur */}
+      {!loadingProjects && projects.length === 0 && (
         <AlertMessage
           type="error"
           message="Vous n'êtes membre d'aucun projet : impossible de créer une tâche."
@@ -61,6 +64,7 @@ export default function TaskCreate() {
       )}
 
       <form onSubmit={handleSubmit} className="form-card">
+        {/* ... reste du formulaire identique ... */}
         <div className="form-group">
           <label>Titre *</label>
           <input type="text" name="title" value={form.title} onChange={handleChange} required placeholder="Ex: Modéliser la base de données" />
@@ -101,7 +105,7 @@ export default function TaskCreate() {
         </div>
         <div className="form-actions">
           <button type="button" onClick={() => navigate('/tasks')} className="btn btn-outline">Annuler</button>
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={loading || projects.length === 0}>
             {loading ? 'Création...' : 'Créer la tâche'}
           </button>
         </div>
