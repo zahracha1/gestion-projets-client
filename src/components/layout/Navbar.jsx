@@ -59,7 +59,7 @@ export default function Navbar() {
             </button>
           </div>
         ) : (
-          <div className="auth-links">
+          <div className="auth-links" style={{ display: 'flex', gap: '10px' }}>
             <NavLink to="/login" className="btn btn-outline">Connexion</NavLink>
             <NavLink to="/register" className="btn btn-primary">Inscription</NavLink>
           </div>
