@@ -9,6 +9,7 @@ export default function ReportCreate() {
   const { user } = useSelector((state) => state.auth);
 
   const [projects, setProjects] = useState([]);
+  const [loadingProjects, setLoadingProjects] = useState(true); 
   const [form, setForm] = useState({ titre: '', contenu: '', projet: '', avancement: 0 });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -17,7 +18,8 @@ export default function ReportCreate() {
     const url = user?.role === 'admin' ? '/projects' : '/projects/my-projects';
     api.get(url)
       .then((res) => setProjects(res.data.projects))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingProjects(false)); 
   }, [user?.role]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -42,7 +44,8 @@ export default function ReportCreate() {
 
       <AlertMessage type="error" message={error} />
 
-      {projects.length === 0 && (
+      {/* On attend la fin du chargement avant d'afficher l'alerte */}
+      {!loadingProjects && projects.length === 0 && (
         <AlertMessage
           type="error"
           message="Vous n'êtes membre d'aucun projet : impossible de créer un rapport."
@@ -104,7 +107,7 @@ export default function ReportCreate() {
           <button type="button" onClick={() => navigate('/reports')} className="btn btn-outline">
             Annuler
           </button>
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary" disabled={loading || projects.length === 0}>
             {loading ? 'Envoi...' : 'Soumettre le rapport'}
           </button>
         </div>

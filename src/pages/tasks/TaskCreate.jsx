@@ -9,7 +9,7 @@ export default function TaskCreate() {
   const { user } = useSelector((state) => state.auth);
 
   const [projects, setProjects] = useState([]);
-  const [loadingProjects, setLoadingProjects] = useState(true); // <-- 1. Ajout de l'état
+  const [loadingProjects, setLoadingProjects] = useState(true); 
   const [form, setForm] = useState({
     title: '', description: '', priorite: 'moyenne',
     projet: '', assigneA: '', dateEcheance: ''
@@ -22,7 +22,7 @@ export default function TaskCreate() {
     api.get(url)
       .then((res) => setProjects(res.data.projects))
       .catch(() => {})
-      .finally(() => setLoadingProjects(false)); // <-- 2. Fin du chargement
+      .finally(() => setLoadingProjects(false));
   }, [user?.role]);
 
   const members = projects.find((p) => p._id === form.projet)?.membres || [];
@@ -55,7 +55,7 @@ export default function TaskCreate() {
       <h2> Créer une tâche</h2>
       <AlertMessage type="error" message={error} />
 
-      {/* <-- 3. On attend que loadingProjects soit false avant d'afficher l'erreur */}
+      {/* On attend que loadingProjects soit false avant d'afficher l'erreur */}
       {!loadingProjects && projects.length === 0 && (
         <AlertMessage
           type="error"
